@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@variant dark (&:where(.dark, .dark *));
+
+/* Basic reset to make the dashboard look good */
+body {
+  margin: 0;
+  background-color: #f9fafb;
+}
+
+#root {
+  width: 100%;
+}
