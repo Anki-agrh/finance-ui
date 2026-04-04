@@ -1,4 +1,8 @@
+// src/App.jsx
 import React, { useState, useEffect, useMemo } from 'react';
+
+// --- NEW: TOAST NOTIFICATIONS IMPORT ---
+import { Toaster, toast } from 'react-hot-toast';
 
 // 1. Logic & Data
 import { TRANSACTIONS } from './data/mockData';
@@ -65,6 +69,11 @@ function App() {
     a.href = url;
     a.download = 'transactions.csv';
     a.click();
+    
+    // Toast for CSV Export
+    toast.success('CSV Exported Successfully!', {
+      style: { borderRadius: '10px', background: '#3b82f6', color: '#fff' }
+    });
   };
 
   const handleFileUpload = (event) => {
@@ -86,6 +95,11 @@ function App() {
         };
       });
       setTransactions(prevData => [...newTransactions, ...prevData]);
+      
+      // Toast for CSV Import
+      toast.success(`${newTransactions.length} Transactions Imported!`, {
+        style: { borderRadius: '10px', background: '#10b981', color: '#fff' }
+      });
     };
     reader.readAsText(file);
     event.target.value = null; 
@@ -93,11 +107,16 @@ function App() {
 
   const handleDeleteTransaction = (idToRemove) => {
     setTransactions(transactions.filter(t => t.id !== idToRemove));
+    
+    // --- NEW: DELETE TOAST ---
+    toast.error('Transaction deleted', {
+      style: { borderRadius: '10px', background: '#333', color: '#fff' }
+    });
   };
 
   // --- RENDER ---
 
-  // LOADING STATE: Now handled entirely by ParticleIntro
+  // LOADING STATE
   if (isLoading) {
     return <ParticleIntro onComplete={() => setIsLoading(false)} speed={0.015} duration={6000} />;
   }
@@ -105,6 +124,9 @@ function App() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-slate-950 p-8 text-gray-900 dark:text-white transition-colors duration-300">
       
+      {/* --- NEW: THE TOASTER COMPONENT --- */}
+      <Toaster position="bottom-right" reverseOrder={false} />
+
       <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 max-w-7xl mx-auto gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Finance Dashboard</h1>
@@ -163,7 +185,13 @@ function App() {
       <AddTransactionModal 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
-        onAddTransaction={(newTx) => setTransactions([newTx, ...transactions])} 
+        onAddTransaction={(newTx) => {
+          // --- NEW: SUCCESS TOAST ON ADD ---
+          setTransactions([newTx, ...transactions]);
+          toast.success('Transaction added successfully!', {
+            style: { borderRadius: '10px', background: '#10b981', color: '#fff' }
+          });
+        }} 
       />
     </div>
   );

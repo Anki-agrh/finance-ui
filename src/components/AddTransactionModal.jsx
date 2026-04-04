@@ -1,10 +1,12 @@
+// src/components/AddTransactionModal.jsx
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
 
 const AddTransactionModal = ({ isOpen, onClose, onAddTransaction }) => {
-  // 1. Initial State Definition
+  
+  // 1. Initial State Definition (BUG FIXED: Added to get the string, not array)
   const initialState = {
-    date: new Date().toISOString().split('T'), // Fixed: split('T') for correct date format
+    date: new Date().toISOString().split('T'), 
     category: '',
     amount: '',
     type: 'expense'
@@ -17,6 +19,7 @@ const AddTransactionModal = ({ isOpen, onClose, onAddTransaction }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
     
+    // Creating the final object to send to App.jsx
     const newTransaction = {
       id: Date.now(),
       date: formData.date,
@@ -25,6 +28,7 @@ const AddTransactionModal = ({ isOpen, onClose, onAddTransaction }) => {
       type: formData.type
     };
 
+    // Sending data up to the parent (App.jsx)
     onAddTransaction(newTransaction);
     
     // Form Reset and Close
@@ -50,7 +54,7 @@ const AddTransactionModal = ({ isOpen, onClose, onAddTransaction }) => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           
-          {/* --- FIXED TOGGLE LOGIC --- */}
+          {/* --- TOGGLE LOGIC --- */}
           <div className="flex gap-2 p-1 bg-gray-100 dark:bg-slate-800 rounded-xl">
             <button
               type="button"

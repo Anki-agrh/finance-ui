@@ -1,7 +1,7 @@
 // src/components/ParticleIntro.jsx
 import React, { useEffect, useRef } from 'react';
 
-const ParticleIntro = ({ onComplete, speed = 0.05, duration = 2500 }) => {
+const ParticleIntro = ({ onComplete, speed = 0.05, duration = 2000 }) => {
   const canvasRef = useRef(null);
 
   useEffect(() => {
