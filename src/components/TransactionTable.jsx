@@ -1,4 +1,3 @@
-// src/components/TransactionTable.jsx
 import React, { useState, useEffect } from 'react';
 import { Search, Trash2, ChevronLeft, ChevronRight, Wallet } from 'lucide-react';
 import { formatCurrency } from '../utils/financeUtils';
