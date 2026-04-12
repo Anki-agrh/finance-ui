@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatCurrency } from '../utils/financeUtils'; // Apni util import ki
+import { formatCurrency } from '../../utils/finance';
 
 const SummaryCard = ({ title, amount, icon: Icon, colorClass }) => {
   return (

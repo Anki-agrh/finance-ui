@@ -3,7 +3,7 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend // Added Legend back
 } from 'recharts';
-import { formatCurrency } from '../utils/financeUtils';
+import { formatCurrency } from '../../utils/finance';
 
 const DashboardCharts = ({ trendData, categoryData }) => {
   

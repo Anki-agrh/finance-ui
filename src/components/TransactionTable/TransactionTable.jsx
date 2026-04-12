@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Trash2, ChevronLeft, ChevronRight, Wallet } from 'lucide-react';
-import { formatCurrency } from '../utils/financeUtils';
+import { formatCurrency } from '../../utils/finance';
 
 const TransactionTable = ({ transactions, role, onDelete }) => {
   const [searchTerm, setSearchTerm] = useState("");

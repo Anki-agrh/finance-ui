@@ -2,15 +2,11 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Toaster, toast } from 'react-hot-toast';
 
 // --- Utilities & Mock Data ---
-import { TRANSACTIONS } from './data/mockData';
-import { generateTrendData, generateCategoryData } from './utils/financeUtils';
+import { TRANSACTIONS } from './data/transactions';
+import { generateTrendData, generateCategoryData } from './utils/finance';
 
 // --- Components ---
-import SummaryCard from './components/SummaryCard';
-import TransactionTable from './components/TransactionTable'; 
-import DashboardCharts from './components/DashboardCharts';
-import AddTransactionModal from './components/AddTransactionModal';
-import ParticleIntro from './components/ParticleIntro';
+import { SummaryCard, TransactionTable, DashboardCharts, FinanceStatus, BudgetPanel, AddTransactionModal, ParticleIntro } from './components';
 
 // --- Assets/Icons ---
 import { Wallet, TrendingUp, TrendingDown, Plus, Download, Upload, Sun, Moon } from 'lucide-react';
@@ -29,6 +25,11 @@ function App() {
   // Lazy initialization for localStorage to prevent synchronous blocking on initial render
   const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('theme') === 'dark');
   const [role, setRole] = useState(() => localStorage.getItem('user-role') || 'admin');
+  const [monthlyBudget, setMonthlyBudget] = useState(() => {
+    const value = localStorage.getItem('monthly-budget');
+    return value ? parseFloat(value) : 2000;
+  });
+  const [budgetDraft, setBudgetDraft] = useState(() => localStorage.getItem('monthly-budget') || '2000');
 
   // 2. SIDE EFFECTS (DOM & Browser APIs)
   
@@ -47,6 +48,11 @@ function App() {
   useEffect(() => {
     localStorage.setItem('user-role', role);
   }, [role]);
+
+  // Persists monthly budget to localStorage
+  useEffect(() => {
+    localStorage.setItem('monthly-budget', monthlyBudget.toString());
+  }, [monthlyBudget]);
 
   // 3. DERIVED STATE & MEMOIZATION
   
@@ -72,6 +78,19 @@ function App() {
   // Memoized chart data transformations
   const trendData = useMemo(() => generateTrendData(transactions), [transactions]);
   const categoryData = useMemo(() => generateCategoryData(transactions), [transactions]);
+
+  const recommendedBudget = useMemo(() => {
+    const suggested = Math.round(dynamicSummary.totalIncome * 0.3);
+    return Math.max(1200, suggested);
+  }, [dynamicSummary.totalIncome]);
+
+  const handleUseRecommendedBudget = () => {
+    setMonthlyBudget(recommendedBudget);
+    setBudgetDraft(recommendedBudget.toString());
+    toast.success('Recommended budget applied!', {
+      style: { borderRadius: '10px', background: '#10b981', color: '#fff' }
+    });
+  };
 
   // 4. EVENT HANDLERS
   
@@ -220,6 +239,32 @@ function App() {
           <SummaryCard title="Total Income" amount={dynamicSummary.totalIncome} icon={TrendingUp} colorClass="bg-emerald-600" />
           <SummaryCard title="Total Expenses" amount={dynamicSummary.totalExpenses} icon={TrendingDown} colorClass="bg-rose-600" />
         </div>
+
+        <BudgetPanel
+          monthlyBudget={monthlyBudget}
+          budgetUsed={dynamicSummary.totalExpenses}
+          budgetDraft={budgetDraft}
+          setBudgetDraft={setBudgetDraft}
+          recommendedBudget={recommendedBudget}
+          onUseRecommended={handleUseRecommendedBudget}
+          onSaveBudget={() => {
+            const parsed = parseFloat(budgetDraft);
+            if (Number.isNaN(parsed) || parsed < 0) {
+              toast.error('Please enter a valid budget amount.', {
+                style: { borderRadius: '10px', background: '#ef4444', color: '#fff' }
+              });
+              return;
+            }
+            setMonthlyBudget(parsed);
+            setBudgetDraft(parsed.toString());
+            toast.success('Monthly budget updated!', {
+              style: { borderRadius: '10px', background: '#10b981', color: '#fff' }
+            });
+          }}
+        />
+
+        {/* Goal & Category Insights */}
+        <FinanceStatus dynamicSummary={dynamicSummary} categoryData={categoryData} savingsGoalPercent={0.25} />
 
         {/* Data Visualizations */}
         <DashboardCharts trendData={trendData} categoryData={categoryData} />
